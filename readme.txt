@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,18 +61,22 @@ The assistant answers delivery, returns and product questions from your store's 
 
 == Screenshots ==
 
-1. Asks first: a few short questions instead of a search box. (Illustrative example)
-2. Recommends only products from your own catalog, with real prices and links. (Illustrative example)
-3. Answers questions from your store information and hands over to your team when needed. (Illustrative example)
+1. The chat button opens on your storefront with quick starting points for shoppers.
+2. Asks first: a short question with answer options taken from your own catalog.
+3. Recommends products from your catalog, with real names, prices and links.
 
 == Installation ==
 
-1. Install and activate the plugin.
+1. In WordPress, go to Plugins → Add New and search for "QuickPick AI for WooCommerce". Click Install Now, then Activate. (Or choose Upload Plugin and upload the plugin zip.)
 2. Go to Settings → QuickPick AI and click "Connect to QuickPick".
-3. Log in to (or create) your QuickPick account and approve the connection.
+3. Log in to QuickPick, or create a free account if you do not have one yet, and approve the connection. You return to WordPress connected.
 4. The widget appears on your storefront automatically once connected.
 
 == Changelog ==
+
+= 1.0.1 =
+* Connect screen now tells new merchants they can create an account during connection.
+* Installation steps: install from the plugin directory first, zip upload as the alternative.
 
 = 1.0.0 =
 * Initial release.

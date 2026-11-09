@@ -82,7 +82,7 @@ class QuickPick_Settings {
             <?php endif; ?>
 
             <?php if (!$connected) : ?>
-                <p><?php esc_html_e('Connect this store to your QuickPick account to enable the shopping assistant widget.', 'quickpick-ai-for-woocommerce'); ?></p>
+                <p><?php esc_html_e('Connect this store to your QuickPick account to enable the shopping assistant widget. No account yet? You can create one on the next screen.', 'quickpick-ai-for-woocommerce'); ?></p>
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="quickpick_connect_start" />
                     <?php wp_nonce_field('quickpick_connect_start'); ?>
