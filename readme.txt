@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,10 @@ The assistant answers delivery, returns and product questions from your store's 
 4. The widget appears on your storefront automatically once connected.
 
 == Changelog ==
+
+= 1.0.2 =
+* New QuickPick accounts created while connecting are taken through store setup (language, platform, support contact) after connecting.
+* Settings: the custom feed URL only shows when selected, the button is now "Save and sync feed", and you are told if the feed could not be sent to QuickPick.
 
 = 1.0.1 =
 * Connect screen now tells new merchants they can create an account during connection.

@@ -51,9 +51,9 @@ class QuickPick_Settings {
 
         update_option(self::OPTION_WIDGET_ENABLED, isset($_POST['widget_enabled']) ? '1' : '0');
 
-        QuickPick_Feed::register_with_app();
+        $synced = QuickPick_Feed::register_with_app();
 
-        wp_safe_redirect(add_query_arg('quickpick_saved', '1', admin_url('options-general.php?page=quickpick-ai')));
+        wp_safe_redirect(add_query_arg('quickpick_saved', $synced ? '1' : 'sync_failed', admin_url('options-general.php?page=quickpick-ai')));
         exit;
     }
 
@@ -78,7 +78,12 @@ class QuickPick_Settings {
             <?php endif; ?>
             <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag from a redirect URL, not a state-changing request. ?>
             <?php if (isset($_GET['quickpick_saved'])) : ?>
-                <div class="notice notice-success"><p><?php esc_html_e('Settings saved.', 'quickpick-ai-for-woocommerce'); ?></p></div>
+                <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag from a redirect URL. ?>
+                <?php if ($_GET['quickpick_saved'] === 'sync_failed') : ?>
+                    <div class="notice notice-warning"><p><?php esc_html_e('Settings saved, but QuickPick could not be reached to update your feed. Check the feed URL and click Save again.', 'quickpick-ai-for-woocommerce'); ?></p></div>
+                <?php else : ?>
+                    <div class="notice notice-success"><p><?php esc_html_e('Saved. Your feed has been sent to QuickPick and products will sync shortly.', 'quickpick-ai-for-woocommerce'); ?></p></div>
+                <?php endif; ?>
             <?php endif; ?>
 
             <?php if (!$connected) : ?>
@@ -143,7 +148,7 @@ class QuickPick_Settings {
                                     <input type="radio" name="feed_source" value="custom" <?php checked(self::feed_source(), 'custom'); ?> />
                                     <?php esc_html_e('Custom feed URL', 'quickpick-ai-for-woocommerce'); ?>
                                 </label>
-                                <p>
+                                <p id="quickpick-custom-url-row">
                                     <input type="url" name="custom_feed_url" class="regular-text" value="<?php echo esc_attr(get_option(self::OPTION_CUSTOM_FEED_URL, '')); ?>" placeholder="https://example.com/feed.xml" />
                                 </p>
                                 <p class="description">
@@ -161,8 +166,21 @@ class QuickPick_Settings {
                             </td>
                         </tr>
                     </table>
-                    <?php submit_button(); ?>
+                    <p class="description"><?php esc_html_e('You are already connected. Changes below only take effect after you click the button.', 'quickpick-ai-for-woocommerce'); ?></p>
+                    <?php submit_button(__('Save and sync feed', 'quickpick-ai-for-woocommerce')); ?>
                 </form>
+                <script>
+                (function () {
+                    var row = document.getElementById('quickpick-custom-url-row');
+                    var radios = document.querySelectorAll('input[name="feed_source"]');
+                    function sync() {
+                        var custom = document.querySelector('input[name="feed_source"][value="custom"]').checked;
+                        row.style.display = custom ? '' : 'none';
+                    }
+                    radios.forEach(function (r) { r.addEventListener('change', sync); });
+                    sync();
+                })();
+                </script>
 
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="quickpick_disconnect" />

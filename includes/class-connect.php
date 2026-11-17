@@ -127,6 +127,14 @@ class QuickPick_Connect {
 
         QuickPick_Feed::register_with_app();
 
+        // A brand-new QuickPick workspace has no language, platform or support
+        // contact yet. Send the merchant (still signed in to the app in this
+        // browser) through the setup wizard instead of leaving them in WordPress.
+        if (!empty($data['needs_setup'])) {
+            wp_safe_redirect(trailingslashit(QUICKPICK_APP_BASE) . 'onboarding/setup?step=config');
+            exit;
+        }
+
         wp_safe_redirect(add_query_arg('quickpick_connected', '1', $settings_url));
         exit;
     }
