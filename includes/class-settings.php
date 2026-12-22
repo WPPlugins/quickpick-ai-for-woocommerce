@@ -11,6 +11,7 @@ class QuickPick_Settings {
     const OPTION_FEED_SOURCE = 'quickpick_feed_source'; // 'builtin' | 'custom'
     const OPTION_CUSTOM_FEED_URL = 'quickpick_custom_feed_url';
     const OPTION_WIDGET_ENABLED = 'quickpick_widget_enabled';
+    const OPTION_CATEGORY_BLOCK = 'quickpick_category_block';
 
     public static function init(): void {
         add_action('admin_menu', [__CLASS__, 'add_menu']);
@@ -36,6 +37,23 @@ class QuickPick_Settings {
         return get_option(self::OPTION_WIDGET_ENABLED, '1') === '1';
     }
 
+    /**
+     * The inline question block above the product grid on category pages.
+     * 'off' (default) | 'preview' (only logged-in shop managers see it, so the
+     * look can be checked on the real theme first) | 'on' (everyone).
+     * Older installs stored '0' / '1'.
+     */
+    public static function category_block_mode(): string {
+        $v = get_option(self::OPTION_CATEGORY_BLOCK, 'off');
+        if ($v === '1' || $v === 'on') return 'on';
+        if ($v === 'preview') return 'preview';
+        return 'off';
+    }
+
+    public static function category_block_enabled(): bool {
+        return self::category_block_mode() !== 'off';
+    }
+
     public static function handle_save(): void {
         if (!isset($_POST['quickpick_settings_nonce'])) return;
         if (!current_user_can('manage_woocommerce')) return;
@@ -50,6 +68,8 @@ class QuickPick_Settings {
         }
 
         update_option(self::OPTION_WIDGET_ENABLED, isset($_POST['widget_enabled']) ? '1' : '0');
+        $block_mode = isset($_POST['category_block']) ? sanitize_key(wp_unslash($_POST['category_block'])) : 'off';
+        update_option(self::OPTION_CATEGORY_BLOCK, in_array($block_mode, ['preview', 'on'], true) ? $block_mode : 'off');
 
         $synced = QuickPick_Feed::register_with_app();
 
@@ -163,6 +183,19 @@ class QuickPick_Settings {
                                     <input type="checkbox" name="widget_enabled" <?php checked(self::widget_enabled()); ?> />
                                     <?php esc_html_e('Show the QuickPick widget on this site', 'quickpick-ai-for-woocommerce'); ?>
                                 </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Category pages', 'quickpick-ai-for-woocommerce'); ?></th>
+                            <td>
+                                <select name="category_block">
+                                    <option value="off" <?php selected(self::category_block_mode(), 'off'); ?>><?php esc_html_e('Off', 'quickpick-ai-for-woocommerce'); ?></option>
+                                    <option value="preview" <?php selected(self::category_block_mode(), 'preview'); ?>><?php esc_html_e('Preview: only shop managers who are logged in see it', 'quickpick-ai-for-woocommerce'); ?></option>
+                                    <option value="on" <?php selected(self::category_block_mode(), 'on'); ?>><?php esc_html_e('On for everyone: a first question above the products', 'quickpick-ai-for-woocommerce'); ?></option>
+                                </select>
+                                <p class="description">
+                                    <?php esc_html_e('Needs category questions switched on in your QuickPick dashboard (Settings, Where it opens). Start with Preview, look at a category page while logged in, then switch to On. To place it somewhere else, keep this Off and use the shortcode [quickpick_wizard]. Its width and spacing can be set with CSS (see the QuickPick help page).', 'quickpick-ai-for-woocommerce'); ?>
+                                </p>
                             </td>
                         </tr>
                     </table>

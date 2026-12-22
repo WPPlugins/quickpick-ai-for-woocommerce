@@ -86,7 +86,7 @@ class QuickPick_Feed {
         $items = '';
         foreach ($products as $product) {
             if (!$product->is_purchasable()) continue;
-            $items .= self::product_item($product);
+            $items .= self::variation_items($product) ?: self::product_item($product);
         }
 
         return '<?xml version="1.0" encoding="UTF-8"?>' .
@@ -97,23 +97,66 @@ class QuickPick_Feed {
             '</channel></rss>';
     }
 
-    private static function product_item(WC_Product $product): string {
-        $price = $product->get_price();
+    /** Variable products with more variations than this stay one plain item (the app groups at most 30). */
+    private const MAX_VARIATIONS = 30;
+
+    /**
+     * One item per visible, purchasable variation of a variable product, all
+     * sharing g:item_group_id = the parent id, each with its own price, stock,
+     * variant label ("3.5kW") and a link that preselects its options. Returns
+     * '' (caller emits the plain parent item) for simple products, a variable
+     * product with fewer than 2 or more than MAX_VARIATIONS usable variations.
+     */
+    private static function variation_items(WC_Product $product): string {
+        if (!$product instanceof WC_Product_Variable) return '';
+        $ids = $product->get_children();
+        if (count($ids) < 2 || count($ids) > self::MAX_VARIATIONS) return '';
+
+        $items = '';
+        $count = 0;
+        foreach ($ids as $id) {
+            $variation = wc_get_product($id);
+            if (!$variation instanceof WC_Product_Variation) continue;
+            if (!$variation->variation_is_visible() || !$variation->is_purchasable()) continue;
+            $items .= self::product_item($product, $variation);
+            $count++;
+        }
+        return $count >= 2 ? $items : '';
+    }
+
+    /** "3.5kW" or "Red / M": the variation's chosen attribute values, in the store's own wording. */
+    private static function variant_label(WC_Product_Variation $variation): string {
+        $values = [];
+        foreach ($variation->get_variation_attributes(false) as $name => $value) {
+            if ($value === '') continue;
+            $taxonomy = str_replace('attribute_', '', $name);
+            $term = taxonomy_exists($taxonomy) ? get_term_by('slug', $value, $taxonomy) : false;
+            $values[] = $term && !is_wp_error($term) ? $term->name : $value;
+        }
+        return implode(' / ', $values);
+    }
+
+    private static function product_item(WC_Product $product, ?WC_Product_Variation $variation = null): string {
+        $source = $variation ?: $product;
+        $price = $source->get_price();
         $currency = get_woocommerce_currency();
         $description = wp_strip_all_tags($product->get_short_description() ?: $product->get_description());
         $category = self::primary_category($product);
-        $link = add_query_arg('utm_source', 'quickpick_ai', get_permalink($product->get_id()));
-        $image_id = $product->get_image_id();
+        // A variation's permalink carries its attribute_* query, so the shopper lands on that option.
+        $link = add_query_arg('utm_source', 'quickpick_ai', $variation ? $variation->get_permalink() : get_permalink($product->get_id()));
+        $image_id = $source->get_image_id() ?: $product->get_image_id();
         $image_url = $image_id ? wp_get_attachment_image_url($image_id, 'full') : '';
 
         return '<item>' .
-            '<g:id>' . self::cdata((string) $product->get_id()) . '</g:id>' .
+            '<g:id>' . self::cdata((string) $source->get_id()) . '</g:id>' .
+            ($variation ? '<g:item_group_id>' . self::cdata((string) $product->get_id()) . '</g:item_group_id>' .
+                '<g:variant_label>' . self::cdata(self::variant_label($variation)) . '</g:variant_label>' : '') .
             '<g:title>' . self::cdata($product->get_name()) . '</g:title>' .
             '<g:description>' . self::cdata($description) . '</g:description>' .
             '<g:link>' . self::cdata($link) . '</g:link>' .
             '<g:image_link>' . self::cdata((string) $image_url) . '</g:image_link>' .
             '<g:price>' . self::cdata($price !== '' ? $price . ' ' . $currency : '') . '</g:price>' .
-            '<g:availability>' . self::cdata($product->is_in_stock() ? 'in stock' : 'out of stock') . '</g:availability>' .
+            '<g:availability>' . self::cdata($source->is_in_stock() ? 'in stock' : 'out of stock') . '</g:availability>' .
             '<g:product_type>' . self::cdata($category) . '</g:product_type>' .
             self::brand_element($product) .
             self::attribute_details($product) .

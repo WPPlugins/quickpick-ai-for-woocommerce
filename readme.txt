@@ -2,10 +2,10 @@
 Contributors: quickpickai
 Tags: woocommerce, ai, chatbot, product recommendations, shopping assistant
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ hallucinated products, prices, or links).
 This plugin:
 
 * Adds the QuickPick chat widget to your storefront.
+* Optionally shows a first question above the products on category pages (setting "Category pages", or the shortcode `[quickpick_wizard]`).
 * Generates a product feed from your WooCommerce catalog so QuickPick can
   index it (or lets you point QuickPick at a feed from another plugin).
 * Connects your store to your QuickPick account.
@@ -73,6 +74,10 @@ The assistant answers delivery, returns and product questions from your store's 
 4. The widget appears on your storefront automatically once connected.
 
 == Changelog ==
+
+= 1.0.3 =
+* New: an optional question block above the products on category pages. Turn it on under Settings → QuickPick AI → Category pages (choose Preview first to see it only while logged in), or place it yourself with the `[quickpick_wizard]` shortcode. Developers can move it with the `quickpick_block_hook` filter. It needs category questions switched on in your QuickPick dashboard.
+* New: products with options (size, power, colour) now send each variation in the feed with its own price, stock and link, so the assistant can recommend a specific one. Products with more than 30 variations are still sent as one item.
 
 = 1.0.2 =
 * New QuickPick accounts created while connecting are taken through store setup (language, platform, support contact) after connecting.

@@ -24,6 +24,7 @@ delete_option('quickpick_feed_token');
 delete_option('quickpick_feed_source');
 delete_option('quickpick_custom_feed_url');
 delete_option('quickpick_widget_enabled');
+delete_option('quickpick_category_block');
 
 wp_clear_scheduled_hook('quickpick_rebuild_feed');
 
